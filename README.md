@@ -4,6 +4,30 @@ Git Track is a small desktop app for Mac and Windows. Choose the folder that hol
 
 It only reads. It never commits, pushes, merges or deploys.
 
+## Download
+
+| Your computer | File |
+|---|---|
+| **Windows** 10 or 11 | [Git-Track-Windows.exe](https://github.com/mxbilal/git-track/releases/latest/download/Git-Track-Windows.exe) |
+| **Mac** with an Apple chip (M1 or newer) | [Git-Track-Mac.dmg](https://github.com/mxbilal/git-track/releases/latest/download/Git-Track-Mac.dmg) |
+
+You also need [Git](https://git-scm.com/downloads) on the computer. If you already use Git there, you have it.
+
+**On Windows**
+
+1. Open the downloaded `.exe`.
+2. The app is not signed yet, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
+3. Follow the installer, then open **Git Track** from the Start menu.
+
+**On a Mac**
+
+1. Open the `.dmg` and drag **Git Track** to **Applications**.
+2. Open it from Applications. The app is not signed with an Apple certificate yet, so macOS stops it the first time. Open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+
+**Then, on both:** choose the folder that holds your projects. Closing the window does not quit Git Track: it stays in the menu bar (Mac) or beside the clock (Windows).
+
+To update, download the new version and install it over the old one. Your settings stay.
+
 ## What it shows
 
 - **All projects:** every project in one list or as cards, with its track, state, size, language, activity and last work. Filter by state, folder or language, and sort by any column.
