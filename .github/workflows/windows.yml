@@ -32,7 +32,8 @@ jobs:
       - run: npm run build
       - name: Build the installer
         # The toolset in electron-builder.yml is for building on a Mac.
-        run: npx electron-builder --win --publish never -c.toolsets.nsis=0.0.0
+        shell: bash
+        run: npx electron-builder --win --publish never --config.toolsets.nsis=0.0.0
       - name: Install it and open it
         shell: pwsh
         run: |
