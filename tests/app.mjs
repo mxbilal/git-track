@@ -177,12 +177,14 @@ try {
   step('closing keeps the app running, and it opens again with everything in place')
 } catch (e) {
   failed = e
+  console.error(e)
 }
 await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), clipboardBefore).catch(() => {})
 await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
-rmSync(base, { recursive: true, force: true })
-if (failed) {
-  console.error(failed)
-  process.exit(1)
+try {
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+} catch (e) {
+  console.warn('The test folder could not be removed:', e.message)
 }
+if (failed) process.exit(1)
 console.log('All app checks passed')

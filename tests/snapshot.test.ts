@@ -27,7 +27,9 @@ describe('finding projects', () => {
   it('finds every project inside a folder, however it is grouped', async () => {
     const root = folder()
     new Repo(join(root, 'one'))
-    new Repo(join(root, 'client a ', 'two'))
+    // Windows cannot make a folder whose name ends in a space.
+    const client = process.platform === 'win32' ? 'client a' : 'client a '
+    new Repo(join(root, client, 'two'))
     new Repo(join(root, 'one', 'inner'))
     new Repo(join(root, 'node_modules', 'lib'))
     mkdirSync(join(root, 'loose', 'src'), { recursive: true })
@@ -35,7 +37,7 @@ describe('finding projects', () => {
     mkdirSync(join(root, 'photos'))
     const found = await findProjects(root)
     expect(found.map((f) => [f.name, f.group, f.git]).sort()).toEqual([
-      ['loose', '', false], ['one', '', true], ['two', 'client a ', true]
+      ['loose', '', false], ['one', '', true], ['two', client, true]
     ])
   })
 

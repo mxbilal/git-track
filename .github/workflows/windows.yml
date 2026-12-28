@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
+  tests:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -21,11 +21,19 @@ jobs:
       - name: Click through the app
         if: ${{ !cancelled() }}
         run: node tests/app.mjs
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
       - name: Build the installer
-        if: ${{ !cancelled() }}
-        run: npx electron-builder --win --publish never
+        # The toolset in electron-builder.yml is for building on a Mac.
+        run: npx electron-builder --win --publish never -c.toolsets.nsis=0.0.0
       - name: Install it and open it
-        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $installer = Get-ChildItem release/*/Git-Track-*-win-x64.exe | Select-Object -First 1
