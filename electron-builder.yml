@@ -1,0 +1,33 @@
+appId: com.mxbilal.gittrack
+productName: Git Track
+copyright: Copyright © 2026 mxbilal
+directories: { output: 'release/${version}', buildResources: build }
+# Everything the app needs is already bundled into out/, so no node_modules are shipped.
+files: [out/**, package.json]
+extraResources:
+  - { from: resources, to: ., filter: ['*.png'] }
+electronLanguages: [en, en-US]
+artifactName: Git-Track-${version}-${os}-${arch}.${ext}
+npmRebuild: false
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+mac:
+  category: public.app-category.developer-tools
+  target: [{ target: dmg, arch: [arm64] }]
+  # Signed for this computer only. Sharing it widely would need a paid Apple developer account.
+  identity: '-'
+  hardenedRuntime: false
+win:
+  icon: build/icon-windows.png
+  target: [{ target: nsis, arch: [x64] }]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+toolsets:
+  # The default installer maker only runs on Intel Macs.
+  nsis: 1.2.1

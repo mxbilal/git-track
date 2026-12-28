@@ -1,0 +1,10 @@
+{
+  "name": "git-track",
+  "productName": "Git Track",
+  "version": "0.2.1",
+  "private": true,
+  "description": "See every project's Git state, and what is waiting for production",
+  "author": "mxbilal",
+  "type": "module",
+  "main": "./out/main/index.js"
+}
