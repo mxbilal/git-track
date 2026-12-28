@@ -1,0 +1,58 @@
+# Tests Git Track on a real Windows computer, then builds, installs and opens it.
+name: Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Unit tests
+        run: npm test
+      - name: Click through the app
+        if: ${{ !cancelled() }}
+        run: node tests/app.mjs
+      - name: Build the installer
+        if: ${{ !cancelled() }}
+        run: npx electron-builder --win --publish never
+      - name: Install it and open it
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release/*/Git-Track-*-win-x64.exe | Select-Object -First 1
+          Start-Process $installer.FullName -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'Git Track.exe' | Select-Object -First 1
+          if (-not $app) { throw 'Git Track was not installed' }
+          $data = "$env:APPDATA/Git Track"
+          New-Item -ItemType Directory -Force $data, C:/demo/work/hello | Out-Null
+          git init -q -b main C:/demo/work/hello
+          Set-Content C:/demo/work/hello/a.ts 'let a = 1'
+          git -C C:/demo/work/hello add -A
+          git -C C:/demo/work/hello -c user.name=Test -c user.email=t@example.com commit -q -m first
+          @{ settings = @{ folders = @('C:\demo\work'); reminders = $false } } | ConvertTo-Json -Depth 5 | Set-Content "$data/git-track.json"
+          Start-Process $app.FullName
+          foreach ($i in 1..40) { Start-Sleep 1; if (Test-Path "$data/sizes.json") { break } }
+          Start-Sleep 3
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $picture.Save("$pwd/installed.png")
+          Get-Content "$data/sizes.json"
+          if (-not (Get-Process 'Git Track' -ErrorAction SilentlyContinue)) { throw 'Git Track closed by itself' }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows
+          path: |
+            release/*/Git-Track-*-win-x64.exe
+            installed.png
